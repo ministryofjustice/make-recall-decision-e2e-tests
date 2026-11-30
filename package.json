@@ -134,7 +134,7 @@
   "devDependencies": {
     "@alfonso-presa/soft-assert": "^0.6.0",
     "@aws-sdk/types": "^3.226.0",
-    "@badeball/cypress-cucumber-preprocessor": "^25.0.0",
+    "@badeball/cypress-cucumber-preprocessor": "^26.0.0",
     "@bahmutov/cypress-esbuild-preprocessor": "^2.2.5",
     "@faker-js/faker": "^10.6.0",
     "@ministryofjustice/hmpps-npm-script-allowlist": "^0.0.6",
@@ -166,7 +166,7 @@
     "audit-ci": "^6.6.0",
     "axe-core": "4.7.2",
     "concurrently": "^7.6.0",
-    "cypress": "15.21.1",
+    "cypress": "15.21.2",
     "cypress-axe": "^1.7.0",
     "cypress-multi-reporters": "^2.0.5",
     "cypress-split": "^1.25.0",
