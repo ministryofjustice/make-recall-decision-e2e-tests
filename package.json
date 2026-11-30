@@ -166,7 +166,7 @@
     "audit-ci": "^6.6.0",
     "axe-core": "4.7.2",
     "concurrently": "^7.6.0",
-    "cypress": "15.17.0",
+    "cypress": "15.21.1",
     "cypress-axe": "^1.7.0",
     "cypress-multi-reporters": "^2.0.5",
     "cypress-split": "^1.25.0",
