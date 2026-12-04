@@ -50,6 +50,7 @@ Cypress.Commands.add('visitPage', (url, isSpoUser = false) => {
   cy.clearCookies()
   cy.visit(url)
   cy.pageHeading().should('equal', 'Sign in')
+  checkForNomisLogin()
   cy.get('#username').type(isSpoUser ? userNameSpo : userNamePo, { log: false })
   cy.get('#password').type(isSpoUser ? passwordSpo : passwordPo, { log: false })
   cy.get('#submit').click()
@@ -75,6 +76,7 @@ Cypress.Commands.add('visitPageAndLogin', function (url, userType = UserType.PO)
   cy.visit(url)
   cy.pageHeading().should('equal', 'Sign in')
   const userDetails = resolveUserDetails(userType)
+  checkForNomisLogin()
   cy.get('#username').type(userDetails.username)
   cy.get('#password').type(userDetails.password, { log: false })
   cy.get('#submit').click()
@@ -82,6 +84,16 @@ Cypress.Commands.add('visitPageAndLogin', function (url, userType = UserType.PO)
   skipEmailVerification()
   getUserDetails(url, userType)
 })
+
+const checkForNomisLogin = () => {
+  cy.get('body').then($body => {
+    const newLoginScreen = $body.find('h2').toArray().some(heading => heading.textContent?.trim() === 'Private prison and non-HMPPS staff')
+    if (newLoginScreen) {
+      cy.contains('a#sign-in-other').click()
+      cy.pageHeading().should('equal', 'Sign in with a NOMIS, nDelius or partner organisation account')
+    }
+  })
+}
 
 const skipEmailVerification = () => {
   cy.get('body').then($body => {
