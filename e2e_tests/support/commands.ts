@@ -89,7 +89,7 @@ const checkForNomisLogin = () => {
   cy.get('body').then($body => {
     const newLoginScreen = $body.find('h2').toArray().some(heading => heading.textContent?.trim() === 'Private prison and non-HMPPS staff')
     if (newLoginScreen) {
-      cy.contains('a#sign-in-other').click()
+      cy.get('a#sign-in-other').click()
       cy.pageHeading().should('equal', 'Sign in with a NOMIS, nDelius or partner organisation account')
     }
   })
