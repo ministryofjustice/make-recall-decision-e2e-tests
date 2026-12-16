@@ -19,7 +19,28 @@ import {
 } from './ppcs.requests'
 import { CustodyGroup, PPUDRecordState } from '../../support/enums'
 
+const completeFileUpload = () => {
+  cy.pageHeading().should('contain', 'Add supporting documents for ')
+  cy.get('input[type=file]').selectFile('e2e_tests/fixtures/test-upload.txt', { force: true })
+  cy.get('.moj-multi-file-upload__list', { timeout: 10000 }).within(() => {
+    cy.get('.moj-multi-file-upload__message').should('contain.text', 'test-upload.txt')
+    cy.get('.govuk-tag--green').should('contain.text', 'Uploaded')
+  })
+  cy.clickLink('Continue')
+}
+
+const addMinute = () => {
+  cy.pageHeading().should('contain', 'Add a minute for')
+  cy.get('#minute')
+    .should('exist')
+    .clear()
+    .type('Updated minute text for the recall decision')
+  cy.clickButton('Continue')
+}
+
 const LOCAL_TEST_PPCS_CRN = 'X738925'
+const totalSentenceLength = { years: '2', months: '3', days: '14' }
+const expectedTotalSentenceLength = '2 years, 3 months, 14 days'
 
 let ppcsTestData: {
   crn: string,
@@ -212,6 +233,11 @@ Then(
   selectRandomRadio('.govuk-radios') // Forced to select by class at the moment as no id
   cy.clickButton('Continue')
 
+  cy.clickLinkById('edit-cro', editText)
+  cy.pageHeading().should('equal', 'Edit CRO')
+  cy.get('#cro').clear().type('12345/67A')
+  cy.clickButton('Continue')
+
   cy.clickButton('Continue')
 
   if (custodyGroup === CustodyGroup.DETERMINATE) {
@@ -220,7 +246,10 @@ Then(
     cy.clickButton('Continue')
 
     cy.pageHeading().should('equal', 'Check the index offence and its consecutive sentences')
-    cy.clickLink('Continue')
+    cy.get('#totalSentenceLength-years').clear().type(totalSentenceLength.years)
+    cy.get('#totalSentenceLength-months').clear().type(totalSentenceLength.months)
+    cy.get('#totalSentenceLength-days').clear().type(totalSentenceLength.days)
+    cy.get('button.govuk-button').contains('Continue').click()
 
     if (ppudRecordState === PPUDRecordState.EXISTING) {
       cy.pageHeading().should('contain', 'Select or add a sentence for your booking - ')
@@ -234,12 +263,17 @@ Then(
       cy.pageHeading().should('equal', 'Change index offence or add a comment')
       cy.clickButton('Continue')
 
-      cy.pageHeading().should('contain', 'Double check your booking')
-      // TODO Verify data that was set during the test once we have normalised the summary list
-      // and can access direct data
+      completeFileUpload()
+
+
+      addMinute()
+
+      cy.pageHeading().should('contain', 'Check the sentence and offence details for')
+      cy.get('[data-qa="sentenceLength"]').should('contain.text', expectedTotalSentenceLength)
       cy.clickButton('Continue')
 
-      cy.pageHeading().should('match', /Booked on to PPUD/)
+      cy.pageHeading().should('contain', 'Book ')
+      cy.pageHeading().should('contain', 'onto PPUD')
       cy.clickButton('Continue')
     } else if (ppudRecordState === PPUDRecordState.NEW) {
       cy.pageHeading().should('equal', 'Select a matching index offence in PPUD')
@@ -250,12 +284,15 @@ Then(
       selectRandomRadio('.govuk-radios')
       cy.clickButton('Continue')
 
+      completeFileUpload()
+
+      addMinute()
+      
       cy.pageHeading().should('contain', 'Your recall booking - ')
-      // TODO Verify data that was set during the test once we have normalised the summary list
-      // and can access direct data
+      cy.get('[data-qa="sentenceLength"]').should('contain.text', expectedTotalSentenceLength)
       cy.clickButton('Continue')
 
-      cy.pageHeading().should('contain', 'Record created and booked on to PPUD')
+      cy.pageHeading().should('contain', 'Create new PPUD record for ')
       cy.clickButton('Continue')
     }
   } else if (custodyGroup === CustodyGroup.INDETERMINATE) {
@@ -281,14 +318,15 @@ Then(
     cy.pageHeading().should('contain', 'Your recall booking for ')
     cy.clickButton('Continue')
 
-    cy.pageHeading().should('match', /Booked on in PPUD/)
+    cy.pageHeading().should('contain', 'Book ')
+    cy.pageHeading().should('contain', 'onto PPUD')
     cy.clickButton('Continue')
   }
 })
 
 Then('the {custodyGroup} booking reports successfully sent to PPUD', function (custodyGroup: CustodyGroup) {
   if ([CustodyGroup.DETERMINATE, CustodyGroup.INDETERMINATE].includes(custodyGroup)) {
-    cy.pageHeading().should('contain', 'Booked onto PPUD')
+   cy.pageHeading().should('contain', 'Booked onto PPUD')
   } else {
     cy.contains(`Unexpected custody group encountered: ${custodyGroup}`).should('exist')
   }
